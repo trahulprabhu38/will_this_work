@@ -85,8 +85,9 @@ export default function App() {
         <div>
           <h1>DevOps Jobs Radar</h1>
           <p className="subtitle">
-            Fresher &amp; ≤1-year roles · India &amp; Remote · pulled directly
-            from company career systems every 6 hours
+            Junior DevOps · SRE · Cloud &amp; platform roles · up to 2 years
+            experience · full-time · India &amp; Remote — pulled directly from
+            company career systems every 6 hours
           </p>
         </div>
         {stats?.updated_at && (
@@ -156,7 +157,7 @@ export default function App() {
           </div>
         )}
         {jobs.map((j) => (
-          <a key={j.id} className="job" href={j.url} target="_blank" rel="noreferrer">
+          <a key={j.id} className="job" href={j.url} target="_blank" rel="noreferrer" title={`Open ${j.company} job posting`}>
             <div className="job-top">
               <span
                 className="tag"
@@ -165,16 +166,19 @@ export default function App() {
                 {j.category}
               </span>
               {j.remote && <span className="tag remote">Remote</span>}
-              {j.min_experience != null && (
-                <span className="tag exp">{j.min_experience} yr min</span>
-              )}
+              <span className="tag exp">
+                {j.min_experience != null ? `≤ ${j.min_experience} yr` : "Junior"}
+              </span>
               <span className="ago">{timeAgo(j.posted_at || j.first_seen)}</span>
             </div>
             <h3>{j.title}</h3>
             <div className="job-bottom">
               <span className="company">{j.company}</span>
               <span className="loc">{j.location || "—"}</span>
+            </div>
+            <div className="job-cta">
               <span className="src">{j.source}</span>
+              <span className="view">View role ↗</span>
             </div>
           </a>
         ))}

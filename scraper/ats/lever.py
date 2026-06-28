@@ -36,6 +36,7 @@ def fetch(company: dict):
             "url": j.get("hostedUrl", ""),
             "source": "lever",
             "remote": remote,
+            "employment_type": cats.get("commitment") or "",
             "description": description,
             "posted_at": _parse_epoch_ms(j.get("createdAt")),
         })

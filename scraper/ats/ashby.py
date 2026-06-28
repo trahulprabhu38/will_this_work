@@ -37,6 +37,7 @@ def fetch(company: dict):
             "url": j.get("jobUrl") or j.get("applyUrl") or "",
             "source": "ashby",
             "remote": remote,
+            "employment_type": j.get("employmentType") or "",
             "description": description,
             "posted_at": _parse_iso(j.get("publishedAt")),
         })

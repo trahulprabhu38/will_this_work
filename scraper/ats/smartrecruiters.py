@@ -35,6 +35,7 @@ def fetch(company: dict):
             location = ", ".join(p for p in parts if p)
             remote = bool(loc.get("remote"))
             posting_id = j.get("id") or j.get("ref")
+            emp = (j.get("typeOfEmployment") or {}).get("label", "") or ""
             jobs.append({
                 "external_id": str(posting_id),
                 "company": company["name"],
@@ -43,6 +44,7 @@ def fetch(company: dict):
                 "url": f"https://jobs.smartrecruiters.com/{token}/{posting_id}",
                 "source": "smartrecruiters",
                 "remote": remote,
+                "employment_type": emp,
                 # The list endpoint omits the JD, so experience can only be
                 # inferred from the title for this provider.
                 "description": "",

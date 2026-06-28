@@ -1,8 +1,10 @@
 """Role / experience / location filtering.
 
-Goal: keep ONLY DevOps-family roles for freshers and up-to-1-year experience,
-located in India or remote. Precision is favoured over recall — we would rather
-miss an ambiguous posting than show a senior role.
+Goal: keep DevOps-family roles for junior candidates (up to 2 years of
+experience), full-time only, located in India or remote. A non-senior posting
+with no stated experience is kept (recall) — the seniority gate already removes
+the obvious mid/senior roles, and any JD that explicitly asks for >2 years is
+dropped.
 """
 import html
 import re
@@ -37,6 +39,30 @@ _SR_RE = re.compile(r"\b(sr|snr)\b", re.IGNORECASE)
 _LEVEL_RE = re.compile(r"\b(ii|iii|iv|v|vi)\b", re.IGNORECASE)
 _NUM_LEVEL_RE = re.compile(r"\b(?:level|l)\s*[2-9]\b", re.IGNORECASE)
 
+# --- Roles that share our keywords but are NOT DevOps engineering (reject) ---
+# Two groups:
+#  1. Go-to-market / non-engineering ("Developer Advocate - Observability",
+#     "Customer Success Engineer / DevOps", "Solutions Architect").
+#  2. Adjacent technical roles that hit keywords like "deployment engineer" or
+#     "infrastructure" without being DevOps: AI deployment / forward-deployed /
+#     solutions / ML-research / data roles (e.g. OpenAI "AI Deployment
+#     Engineer", "Forward Deployed Engineer", "Research Engineer").
+NON_DEVOPS = [
+    # go-to-market / non-engineering
+    "marketer", "marketing", "advocate", "evangelist", "developer relations",
+    "sales", "account executive", "recruiter", "customer success",
+    "solutions consultant", "pre-sales", "presales", "solutions engineer",
+    "solutions architect", "support engineer", "technical account",
+    "implementation", "onboarding",
+    # adjacent technical roles that aren't DevOps
+    "ai deployment", "forward deployed", "forward-deployed",
+    "deployment strategist", "deployment specialist", "field engineer",
+    "applied scientist", "research scientist", "research engineer",
+    "data scientist", "data analyst", "scientist",
+    "frontend", "front-end", "front end", "mobile engineer",
+    "mobile developer", "ios engineer", "android engineer",
+]
+
 # --- Junior / entry detection (accept these) -------------------------------
 JUNIOR_INCLUDE = [
     "intern", "internship", "graduate", "trainee", "junior", "jr.", "jr ",
@@ -53,7 +79,18 @@ INDIA_TERMS = [
 ]
 REMOTE_TERMS = ["remote", "anywhere", "work from home", "wfh", "distributed"]
 
-MAX_EXPERIENCE = 1  # years
+MAX_EXPERIENCE = 2  # years
+
+# --- Full-time gate ---------------------------------------------------------
+# Internships / co-ops are not full-time. Word boundaries so "internal" etc. are
+# safe. employment_type (when the ATS provides it) catches part-time/contract.
+_NON_FULLTIME_TITLE_RE = re.compile(
+    r"\b(intern|interns|internship|co-?op|working student)\b", re.IGNORECASE
+)
+_NON_FULLTIME_TYPES = (
+    "parttime", "part-time", "contract", "contractor", "temporary", "temp",
+    "seasonal", "intern", "internship", "freelance", "apprentice",
+)
 
 
 def strip_html(text: str) -> str:
@@ -69,11 +106,13 @@ def parse_min_experience(text: str):
         return None
     t = text.lower()
     candidates = []
-    # ranges: "1-3 years", "2 to 4 years"
-    for m in re.finditer(r"(\d{1,2})\s*(?:-|to|–|—)\s*(\d{1,2})\s*\+?\s*year", t):
+    # year/years/yr/yrs are all accepted (titles often abbreviate: "(4-8yrs)").
+    yr = r"y(?:ea)?rs?\b"
+    # ranges: "1-3 years", "2 to 4 yrs", "4-8yrs"
+    for m in re.finditer(rf"(\d{{1,2}})\s*(?:-|to|–|—)\s*(\d{{1,2}})\s*\+?\s*{yr}", t):
         candidates.append(int(m.group(1)))
-    # single: "3+ years", "minimum 2 years", "at least 2 years", "2 years"
-    for m in re.finditer(r"(\d{1,2})\s*\+?\s*year", t):
+    # single: "3+ years", "minimum 2 years", "at least 2 yrs", "2 years"
+    for m in re.finditer(rf"(\d{{1,2}})\s*\+?\s*{yr}", t):
         candidates.append(int(m.group(1)))
     if not candidates:
         return None
@@ -93,6 +132,11 @@ def is_devops(title: str) -> bool:
     return any(k in tl for k in DEVOPS_KEYWORDS)
 
 
+def is_non_devops(title: str) -> bool:
+    tl = title.lower()
+    return any(w in tl for w in NON_DEVOPS)
+
+
 def has_seniority(title: str) -> bool:
     tl = title.lower()
     if any(w in tl for w in SENIORITY_EXCLUDE):
@@ -105,6 +149,20 @@ def has_seniority(title: str) -> bool:
 def is_junior_title(title: str) -> bool:
     tl = title.lower()
     return any(w in tl for w in JUNIOR_INCLUDE)
+
+
+def is_full_time(job: dict) -> bool:
+    """Reject internships/co-ops and anything an ATS flags as non-full-time.
+
+    When the employment type is unknown (e.g. Greenhouse never exposes it) we
+    keep the role — the vast majority of such listings are full-time.
+    """
+    if _NON_FULLTIME_TITLE_RE.search(job.get("title") or ""):
+        return False
+    et = (job.get("employment_type") or "").lower().replace(" ", "").replace("-", "")
+    if et and any(x.replace("-", "") in et for x in _NON_FULLTIME_TYPES):
+        return False
+    return True
 
 
 def evaluate_location(location: str, remote_flag: bool):
@@ -121,21 +179,28 @@ def evaluate(job: dict):
 
     if not is_devops(title):
         return None
+    if is_non_devops(title):
+        return None
     if has_seniority(title):
         return None
-
-    junior = is_junior_title(title)
-    min_exp = parse_min_experience(strip_html(job.get("description", "")))
-
-    # Hard reject anything that explicitly wants more than 1 year.
-    if min_exp is not None and min_exp > MAX_EXPERIENCE:
+    if not is_full_time(job):
         return None
 
-    # Entry-level gate: need a junior signal in the title OR an explicit <=1yr
-    # requirement. Plain "DevOps Engineer" with no experience hint is dropped
-    # to avoid pulling in mid/senior roles (precision over recall).
-    entry = junior or (min_exp is not None and min_exp <= MAX_EXPERIENCE)
-    if not entry:
+    # Experience can be stated in the title ("SRE - Azure (4-8yrs)") or the JD;
+    # take the smallest year figure found in either.
+    exps = [
+        e for e in (
+            parse_min_experience(title),
+            parse_min_experience(strip_html(job.get("description", ""))),
+        ) if e is not None
+    ]
+    min_exp = min(exps) if exps else None
+
+    # Hard reject anything that explicitly wants more than 2 years. A posting
+    # with no stated experience is kept: the seniority gate above already
+    # removed the obvious mid/senior roles, so the remaining unknowns are
+    # treated as junior-eligible (recall over precision).
+    if min_exp is not None and min_exp > MAX_EXPERIENCE:
         return None
 
     keep_loc, is_remote, in_india = evaluate_location(

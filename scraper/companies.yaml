@@ -13,15 +13,20 @@
 #   ashby       -> jobs.ashbyhq.com/<token>                (e.g. .../ramp)
 #   smartrec.   -> jobs.smartrecruiters.com/<token>        (company name, no spaces)
 #
-# Every token below was verified live (HTTP 200). Companies that later move ATS
-# or 404 are skipped automatically and logged — they never break a run. The
-# India/remote + 0-1yr filters are applied AFTER fetching, so global companies
-# with India GCCs are included; only their India/remote junior roles surface.
+# Every token below was verified live (HTTP 200 with jobs) via verify_companies.py.
+# Companies that later move ATS or 404 are skipped automatically and logged — they
+# never break a run. The India/remote + up-to-2yr + DevOps filters are applied
+# AFTER fetching, so global companies (incl. India GCCs and worldwide
+# remote-friendly employers) are included; only their India/remote junior DevOps
+# roles surface on the dashboard.
 #
-# Add as many companies as you like — the more sources, the more matches.
+# Add as many companies as you like — the more sources, the more matches. To add
+# new ones, drop candidates into verify_companies.py, run it, and copy the tokens
+# it reports as VALID.
 
 companies:
-  # ---- Greenhouse (product cos & GCCs with India engineering) ----
+  # ============================ Greenhouse ============================
+  # ---- Product cos & GCCs with India engineering ----
   - { provider: greenhouse, token: postman,     name: Postman }
   - { provider: greenhouse, token: phonepe,     name: PhonePe }
   - { provider: greenhouse, token: druva,       name: Druva }
@@ -57,13 +62,75 @@ companies:
   - { provider: greenhouse, token: brex,        name: Brex }
   - { provider: greenhouse, token: gusto,       name: Gusto }
   - { provider: greenhouse, token: faire,       name: Faire }
+  # ---- More product cos, data/infra & well-funded startups ----
+  - { provider: greenhouse, token: doordashusa, name: DoorDash }
+  - { provider: greenhouse, token: anthropic,   name: Anthropic }
+  - { provider: greenhouse, token: block,       name: Block }
+  - { provider: greenhouse, token: pinterest,   name: Pinterest }
+  - { provider: greenhouse, token: scaleai,     name: Scale AI }
+  - { provider: greenhouse, token: flexport,    name: Flexport }
+  - { provider: greenhouse, token: fivetran,    name: Fivetran }
+  - { provider: greenhouse, token: sofi,        name: SoFi }
+  - { provider: greenhouse, token: verkada,     name: Verkada }
+  - { provider: greenhouse, token: sigmacomputing, name: Sigma Computing }
+  - { provider: greenhouse, token: hightouch,   name: Hightouch }
+  - { provider: greenhouse, token: tanium,      name: Tanium }
+  - { provider: greenhouse, token: checkr,      name: Checkr }
+  - { provider: greenhouse, token: carta,       name: Carta }
+  - { provider: greenhouse, token: fastly,      name: Fastly }
+  - { provider: greenhouse, token: amplitude,   name: Amplitude }
+  - { provider: greenhouse, token: pendo,       name: Pendo }
+  - { provider: greenhouse, token: earnin,      name: EarnIn }
+  - { provider: greenhouse, token: marqeta,     name: Marqeta }
+  - { provider: greenhouse, token: launchdarkly, name: LaunchDarkly }
+  - { provider: greenhouse, token: mixpanel,    name: Mixpanel }
+  - { provider: greenhouse, token: airtable,    name: Airtable }
+  - { provider: greenhouse, token: cockroachlabs, name: CockroachDB }
+  - { provider: greenhouse, token: yugabyte,    name: YugabyteDB }
+  - { provider: greenhouse, token: starburst,   name: Starburst }
+  - { provider: greenhouse, token: imply,       name: Imply }
+  - { provider: greenhouse, token: lattice,     name: Lattice }
+  - { provider: greenhouse, token: nextdoor,    name: Nextdoor }
+  - { provider: greenhouse, token: duolingo,    name: Duolingo }
+  - { provider: greenhouse, token: okta,        name: Okta }
+  - { provider: greenhouse, token: temporaltechnologies, name: Temporal }
+  - { provider: greenhouse, token: webflow,     name: Webflow }
+  - { provider: greenhouse, token: lucidsoftware, name: Lucid }
+  - { provider: greenhouse, token: squarespace, name: Squarespace }
+  - { provider: greenhouse, token: twitch,      name: Twitch }
+  - { provider: greenhouse, token: peloton,     name: Peloton }
+  - { provider: greenhouse, token: udemy,       name: Udemy }
+  - { provider: greenhouse, token: udacity,     name: Udacity }
+  # ---- Foreign / remote-friendly (EU, UK, global remote) ----
+  - { provider: greenhouse, token: monzo,       name: Monzo }
+  - { provider: greenhouse, token: gocardless,  name: GoCardless }
+  - { provider: greenhouse, token: remotecom,   name: Remote }
+  - { provider: greenhouse, token: celonis,     name: Celonis }
+  - { provider: greenhouse, token: ripple,      name: Ripple }
+  - { provider: greenhouse, token: hubspotjobs, name: HubSpot }
+  - { provider: greenhouse, token: n26,         name: N26 }
+  - { provider: greenhouse, token: getyourguide, name: GetYourGuide }
+  - { provider: greenhouse, token: gemini,      name: Gemini }
+  # ---- India product companies on Greenhouse ----
+  - { provider: greenhouse, token: razorpaysoftwareprivatelimited, name: Razorpay }
+  - { provider: greenhouse, token: groww,       name: Groww }
 
-  # ---- Lever (Indian product companies) ----
+  # ============================== Lever ===============================
+  # ---- Indian product companies ----
   - { provider: lever, token: cred,        name: CRED }
   - { provider: lever, token: meesho,      name: Meesho }
   - { provider: lever, token: mindtickle,  name: Mindtickle }
+  - { provider: lever, token: zeta,        name: Zeta }
+  # ---- Global product cos & startups ----
+  - { provider: lever, token: palantir,    name: Palantir }
+  - { provider: lever, token: spotify,     name: Spotify }
+  - { provider: lever, token: gohighlevel, name: HighLevel }
+  - { provider: lever, token: mistral,     name: Mistral AI }
+  - { provider: lever, token: matchgroup,  name: Match Group }
+  - { provider: lever, token: deliverect,  name: Deliverect }
 
-  # ---- Ashby ----
+  # ============================== Ashby ===============================
+  # ---- AI labs & dev-tools / infra startups (YC + well-funded) ----
   - { provider: ashby, token: openai,      name: OpenAI }
   - { provider: ashby, token: cohere,      name: Cohere }
   - { provider: ashby, token: notion,      name: Notion }
@@ -74,10 +141,46 @@ companies:
   - { provider: ashby, token: posthog,     name: PostHog }
   - { provider: ashby, token: airbyte,     name: Airbyte }
   - { provider: ashby, token: deel,        name: Deel }
+  - { provider: ashby, token: baseten,     name: Baseten }
+  - { provider: ashby, token: railway,     name: Railway }
+  - { provider: ashby, token: supabase,    name: Supabase }
+  - { provider: ashby, token: render,      name: Render }
+  - { provider: ashby, token: neon,        name: Neon }
+  - { provider: ashby, token: harvey,      name: Harvey }
+  - { provider: ashby, token: crusoe,      name: Crusoe }
+  - { provider: ashby, token: elevenlabs,  name: ElevenLabs }
+  - { provider: ashby, token: sierra,      name: Sierra }
+  - { provider: ashby, token: decagon,     name: Decagon }
+  - { provider: ashby, token: replit,      name: Replit }
+  - { provider: ashby, token: perplexity,  name: Perplexity }
+  - { provider: ashby, token: mercor,      name: Mercor }
+  - { provider: ashby, token: writer,      name: Writer }
+  - { provider: ashby, token: warp,        name: Warp }
+  - { provider: ashby, token: mintlify,    name: Mintlify }
+  - { provider: ashby, token: substack,    name: Substack }
+  - { provider: ashby, token: resend,      name: Resend }
+  - { provider: ashby, token: knock,       name: Knock }
+  - { provider: ashby, token: browserbase, name: Browserbase }
+  - { provider: ashby, token: weaviate,    name: Weaviate }
+  - { provider: ashby, token: tldraw,      name: tldraw }
+  - { provider: ashby, token: suno,        name: Suno }
+  - { provider: ashby, token: watershed,   name: Watershed }
+  - { provider: ashby, token: speak,       name: Speak }
+  - { provider: ashby, token: fireworksai, name: Fireworks AI }
+  - { provider: ashby, token: sardine,     name: Sardine }
+  - { provider: ashby, token: vapi,        name: Vapi }
+  - { provider: ashby, token: rilla,       name: Rilla }
+  - { provider: ashby, token: physicalintelligence, name: Physical Intelligence }
+  - { provider: ashby, token: doss,        name: Doss }
+  - { provider: ashby, token: pika,        name: Pika }
+  - { provider: ashby, token: julius,      name: Julius }
 
-  # ---- SmartRecruiters (large GCCs in India) ----
-  - { provider: smartrecruiters, token: Visa,      name: Visa }
-  - { provider: smartrecruiters, token: NielsenIQ, name: NielsenIQ }
-  - { provider: smartrecruiters, token: Bosch,     name: Bosch }
-  - { provider: smartrecruiters, token: SAPSE,     name: SAP }
-  - { provider: smartrecruiters, token: ericsson,  name: Ericsson }
+  # ========================= SmartRecruiters ==========================
+  # ---- Large GCCs with India presence ----
+  - { provider: smartrecruiters, token: Visa,           name: Visa }
+  - { provider: smartrecruiters, token: NielsenIQ,      name: NielsenIQ }
+  - { provider: smartrecruiters, token: Bosch,          name: Bosch }
+  - { provider: smartrecruiters, token: BoschGroup,     name: Bosch Group }
+  - { provider: smartrecruiters, token: SAPSE,          name: SAP }
+  - { provider: smartrecruiters, token: ericsson,       name: Ericsson }
+  - { provider: smartrecruiters, token: WesternDigital, name: Western Digital }
